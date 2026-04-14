@@ -156,6 +156,45 @@ npm run dev
 
 A aplicação web sobe em `http://localhost:5173`.
 
+## Como subir na Vercel
+
+Hoje a aplicação está configurada como SPA estática, porque o arquivo `apps/web/react-router.config.ts` usa `ssr: false`. Isso significa que o build final pode ser publicado na Vercel como site estático.
+
+### Configuração recomendada na Vercel
+
+- Framework Preset: `Vite`
+- Root Directory: `amparo-digital-front`
+- Install Command: `npm install`
+- Build Command: `npm run build --workspace web`
+- Output Directory: `apps/web/build/client`
+
+### Passo a passo
+
+1. Envie o projeto para um repositório no GitHub, GitLab ou Bitbucket.
+2. Na Vercel, crie um novo projeto importando esse repositório.
+3. Se o repositório tiver mais de uma pasta na raiz, defina `amparo-digital-front` como `Root Directory`.
+4. Configure os campos de build com os valores acima.
+5. Se a aplicação usar variáveis de ambiente, cadastre essas variáveis na área de settings da Vercel.
+6. Faça o deploy.
+
+### Verificação local antes do deploy
+
+Você pode validar o build com:
+
+```bash
+npm run build --workspace web
+```
+
+Os arquivos prontos para publicação serão gerados em:
+
+```text
+apps/web/build/client
+```
+
+### Observação importante
+
+Se no futuro vocês mudarem a aplicação para `ssr: true`, a estratégia de deploy muda. Nesse caso, a configuração da Vercel precisará considerar renderização no servidor, e o diretório de saída não será mais apenas um build estático.
+
 ## Scripts úteis
 
 - `npm run dev`: inicia os workspaces que possuem script `dev`
