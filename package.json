@@ -9,19 +9,19 @@
   "scripts": {
     "dev": "npm run dev --workspaces",
     "build": "npm run build --workspaces",
-    "check-types": "npm run check-types --workspaces",
+    "check-types": "npm run check-types --workspaces --if-present",
     "dev:web": "npm run dev --workspace web",
     "check": "biome check --write ."
   },
   "dependencies": {
-    "@amparo-digital-front/env": "*",
-    "dotenv": "^17.2.2",
-    "zod": "^4.1.13"
+    "@amparo-digital-front/env": "0.0.0",
+    "dotenv": "17.4.2",
+    "zod": "4.3.6"
   },
   "devDependencies": {
-    "@amparo-digital-front/config": "*",
-    "@biomejs/biome": "^2.2.0",
-    "typescript": "^5"
+    "@amparo-digital-front/config": "0.0.0",
+    "@biomejs/biome": "2.2.0",
+    "typescript": "5.9.3"
   },
   "packageManager": "npm@10.9.3"
 }

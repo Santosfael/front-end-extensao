@@ -1,75 +1,113 @@
 # amparo-digital-front
 
-This project was created with [Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack), a modern TypeScript stack that combines React, React Router, and more.
+Frontend em monorepo criado com [Better T Stack](https://github.com/AmanVarshney01/create-better-t-stack). A base atual usa React 19, React Router 7, Tailwind CSS 4, Biome e um pacote compartilhado de UI com `shadcn/ui`.
 
-## Features
+## Como a aplicação funciona
 
-- **TypeScript** - For type safety and improved developer experience
-- **React Router** - Declarative routing for React
-- **TailwindCSS** - Utility-first CSS for rapid UI development
-- **Shared UI package** - shadcn/ui primitives live in `packages/ui`
-- **Biome** - Linting and formatting
+O Better T Stack gera um monorepo com `workspaces` do npm. Isso permite separar a aplicação web, os componentes compartilhados e as configurações comuns sem duplicar código.
 
-## Getting Started
+### Estrutura principal
 
-First, install the dependencies:
-
-```bash
-npm install
+```text
+amparo-digital-front/
+├── apps/
+│   └── web/                 # Aplicação frontend
+├── packages/
+│   ├── config/              # Pacote de configuração compartilhada
+│   ├── env/                 # Validação e tipagem de variáveis de ambiente
+│   └── ui/                  # Componentes e estilos compartilhados
+├── package.json             # Scripts e workspaces do monorepo
+└── package-lock.json        # Lockfile com as versões instaladas
 ```
 
-Then, run the development server:
+### Fluxo entre os pacotes
 
-```bash
-npm run dev
-```
+1. O `npm` resolve os `workspaces` definidos no arquivo [package.json](/Users/rafael/Documents/uemg/aplicação-extensao/amparo-digital-front/package.json).
+2. A aplicação em [apps/web](/Users/rafael/Documents/uemg/aplicação-extensao/amparo-digital-front/apps/web) consome:
+   - `@amparo-digital-front/ui` para componentes e estilos
+   - `@amparo-digital-front/env` para validar variáveis de ambiente
+3. O React Router monta as rotas a partir dos arquivos em `src/routes`.
+4. O layout global da aplicação fica em [apps/web/src/root.tsx](/Users/rafael/Documents/uemg/aplicação-extensao/amparo-digital-front/apps/web/src/root.tsx), onde são ligados:
+   - `ThemeProvider` para tema claro/escuro
+   - `Header` compartilhado pela aplicação
+   - `Toaster` para notificações
+5. A rota inicial está em [apps/web/src/routes/_index.tsx](/Users/rafael/Documents/uemg/aplicação-extensao/amparo-digital-front/apps/web/src/routes/_index.tsx).
 
-Open [http://localhost:5173](http://localhost:5173) in your browser to see the web application.
+## Papel de cada pasta
 
-## UI Customization
+### `apps/web`
 
-React web apps in this stack share shadcn/ui primitives through `packages/ui`.
+É a aplicação que roda no navegador.
 
-- Change design tokens and global styles in `packages/ui/src/styles/globals.css`
-- Update shared primitives in `packages/ui/src/components/*`
-- Adjust shadcn aliases or style config in `packages/ui/components.json` and `apps/web/components.json`
+- `src/root.tsx`: layout principal, providers e tratamento de erro
+- `src/routes.ts`: usa `flatRoutes()` para registrar as rotas automaticamente
+- `src/routes/*`: páginas da aplicação
+- `vite.config.ts`: configuração do Vite
 
-### Add more shared components
+### `packages/ui`
 
-Run this from the project root to add more primitives to the shared UI package:
+É a biblioteca compartilhada de interface. O `shadcn/ui` já está configurado aqui.
 
-```bash
-npx shadcn@latest add accordion dialog popover sheet table -c packages/ui
-```
+- `src/components/*`: componentes reutilizáveis
+- `src/styles/globals.css`: tokens, cores, tema e estilos globais
+- `components.json`: configuração do `shadcn` para gerar componentes nesse pacote
 
-Import shared components like this:
+Importe os componentes assim:
 
 ```tsx
 import { Button } from "@amparo-digital-front/ui/components/button";
 ```
 
-### Add app-specific blocks
+### `packages/env`
 
-If you want to add app-specific blocks instead of shared primitives, run the shadcn CLI from `apps/web`.
+Centraliza a validação das variáveis de ambiente com `zod` e `@t3-oss/env-core`, evitando acesso solto a `process.env`.
 
-## Git Hooks and Formatting
+## shadcn/ui no projeto
 
-- Format and lint fix: `npm run check`
+O `shadcn` já estava presente no monorepo e foi mantido com versão fixa. A estratégia atual é:
 
-## Project Structure
+- gerar componentes base compartilhados em `packages/ui`
+- consumir esses componentes na aplicação `apps/web`
+- manter a customização visual centralizada em `packages/ui/src/styles/globals.css`
 
+Para adicionar novos componentes compartilhados:
+
+```bash
+npx shadcn add accordion dialog popover sheet table -c packages/ui
 ```
-amparo-digital-front/
-├── apps/
-│   ├── web/         # Frontend application (React + React Router)
-├── packages/
-│   ├── ui/          # Shared shadcn/ui components and styles
+
+Para componentes específicos da aplicação, use o `components.json` dentro de `apps/web`.
+
+## Versões fixas das dependências
+
+As dependências foram configuradas com versões exatas nos `package.json`, e o arquivo `.npmrc` do projeto passa a usar:
+
+```ini
+save-exact=true
 ```
 
-## Available Scripts
+Isso evita que futuras instalações gravem intervalos como `^` ou `~`, reduzindo o risco de incompatibilidade entre máquinas e ambientes.
 
-- `npm run dev`: Start all applications in development mode
-- `npm run build`: Build all applications
-- `npm run dev:web`: Start only the web application
-- `npm run check-types`: Check TypeScript types across all apps
-- `npm run check`: Run Biome formatting and linting
+## Como rodar
+
+Instale as dependências:
+
+```bash
+npm install
+```
+
+Inicie o ambiente de desenvolvimento:
+
+```bash
+npm run dev
+```
+
+A aplicação web sobe em `http://localhost:5173`.
+
+## Scripts úteis
+
+- `npm run dev`: inicia os workspaces que possuem script `dev`
+- `npm run dev:web`: inicia apenas a aplicação web
+- `npm run build`: gera build dos workspaces
+- `npm run check-types`: executa checagem de tipos nos workspaces
+- `npm run check`: roda o Biome para lint e formatação
