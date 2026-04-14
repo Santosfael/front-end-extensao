@@ -1,0 +1,3 @@
+{
+  "extends": "@amparo-digital-front/config/tsconfig.base.json"
+}
