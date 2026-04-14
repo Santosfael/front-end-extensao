@@ -88,6 +88,58 @@ save-exact=true
 
 Isso evita que futuras instalações gravem intervalos como `^` ou `~`, reduzindo o risco de incompatibilidade entre máquinas e ambientes.
 
+## Como instalar dependências
+
+### Instalar tudo do monorepo
+
+Para instalar todas as dependências de todos os workspaces:
+
+```bash
+npm install
+```
+
+### Instalar uma dependência na aplicação web
+
+Para adicionar uma dependência só no workspace `apps/web`:
+
+```bash
+npm install nome-do-pacote --workspace web
+```
+
+Exemplo:
+
+```bash
+npm install axios --workspace web
+```
+
+### Instalar uma dependência de desenvolvimento na aplicação web
+
+```bash
+npm install -D nome-do-pacote --workspace web
+```
+
+Exemplo:
+
+```bash
+npm install -D @types/lodash --workspace web
+```
+
+### Instalar uma dependência em um pacote compartilhado
+
+Para adicionar uma dependência ao pacote de UI:
+
+```bash
+npm install nome-do-pacote --workspace @amparo-digital-front/ui
+```
+
+Para adicionar uma dependência ao pacote de env:
+
+```bash
+npm install nome-do-pacote --workspace @amparo-digital-front/env
+```
+
+Como o projeto usa `save-exact=true`, essas instalações já serão gravadas com versão fixa.
+
 ## Como rodar
 
 Instale as dependências:
